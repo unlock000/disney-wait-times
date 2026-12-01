@@ -247,6 +247,45 @@ function renderCalendar() {
   document.getElementById("navNextYear").disabled = cur + 100 > list[list.length - 1][0] * 100 + list[list.length - 1][1];
 }
 
+/* ---------------- today (live) ----------------
+   GitHub Actions が1時間ごとに assets/data/today-{land,sea}.json を更新する。
+   表示日が「今日」のときだけ取得を試み、失敗・データなしなら従来表示にフォールバック。 */
+function todayLocal() { return toDS(new Date()); }
+const _todayCache = {};
+function loadToday(p) {
+  if (!_todayCache[p]) {
+    _todayCache[p] = fetch(`assets/data/today-${p}.json?t=${Date.now()}`)
+      .then(r => { if (!r.ok) throw new Error("load failed"); return r.json(); })
+      .catch(() => null);
+  }
+  return _todayCache[p];
+}
+function renderToday(ds, day) {
+  const s = day.stats;
+  const chips = s
+    ? `<span class="chip stage" style="background:${STAGE_COLORS[stageOf(s.avg)]}">${STAGE_NAMES[stageOf(s.avg)]}</span>` +
+      `<span class="chip">人気機種 平均 ${s.avg.toFixed(1)}分・最大 ${s.max}分</span>`
+    : "";
+  const order = STATS.meta.attractions[park].filter(a => day.rows[a]);
+  const head = `<tr><th class="attr">アトラクション</th>${day.times.map(t => `<th>${t}</th>`).join("")}</tr>`;
+  const body = order.map(a => {
+    const row = day.rows[a];
+    const cells = day.times.map(t => {
+      const v = row[t];
+      if (v === undefined || v === null) return `<td class="dim">-</td>`;
+      const hot = typeof v === "number" && v >= 100 ? ` class="hot"` : "";
+      return `<td${hot}>${v}</td>`;
+    }).join("");
+    return `<tr><td class="attr">${a}</td>${cells}</tr>`;
+  }).join("");
+  const fetched = day.fetched_at ? `（${day.fetched_at.slice(11, 16)} 取得）` : "";
+  detailEl.innerHTML =
+    `<h2>${jpDate(ds)} の待ち時間（${PARK_LABEL[park]}）</h2><div class="chips">${chips}</div>` +
+    `<div class="tblwrap"><table class="day">${head}${body}</table></div>` +
+    `<p class="sub" style="margin-top:8px">本日のライブデータ${fetched}。確定記録は翌日以降に反映されます。「-」は記録なし／運休・案内終了など。数値は分（公式アプリと数分ずれる場合があります）。</p>`;
+  detailEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 /* ---------------- detail ---------------- */
 const _monthCache = {};
 function loadMonth(p, month) {
@@ -265,6 +304,12 @@ function jpDate(ds) {
 async function selectDate(ds) {
   selectedDate = ds;
   grid.querySelectorAll(".cell").forEach(c => c.classList.toggle("sel", c.dataset.date === ds));
+  if (ds === todayLocal()) {
+    const t = await loadToday(park);
+    if (selectedDate !== ds) return;
+    const tday = t && t[ds];
+    if (tday && tday.rows && Object.keys(tday.rows).length) { renderToday(ds, tday); return; }
+  }
   const e = PARKS[park][ds];
   if (isForecastDate(ds)) {
     const fc = forecast(ds);
@@ -335,8 +380,10 @@ monthSelect.addEventListener("change", () => {
   viewYear = y; viewMonth = m;
   renderCalendar();
 });
-viewYear = Number(LAST.slice(0, 4));
-viewMonth = Number(LAST.slice(5, 7));
+const TODAY = todayLocal();
+const INIT_DATE = TODAY >= FIRST && TODAY <= FORECAST_END ? TODAY : LAST;
+viewYear = Number(INIT_DATE.slice(0, 4));
+viewMonth = Number(INIT_DATE.slice(5, 7));
 renderMonthOptions();
 renderCalendar();
-selectDate(LAST);
+selectDate(INIT_DATE);
