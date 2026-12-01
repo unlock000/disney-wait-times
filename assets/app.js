@@ -322,7 +322,7 @@ const body = groups.length === 0
 ? `<p class="fnone">特記すべき要因はありません（通常の平日）。</p>`
 : `<ul>${groups.map(g =>
 `<li><span class="ftag" style="background:${g.chip}">${g.tag}</span><span>${g.items.join("／")}</span></li>`).join("")}</ul>`;
-return `<details class="factors"><summary>混雑の要因メモ</summary>${body}</details>`;
+return `<details class="factors" aria-label="混雑の要因メモ"><summary>混雑の要因メモ<span class="chev" aria-hidden="true">▼</span></summary>${body}</details>`;
 }
 
 /* ---------------- calendar ---------------- */
@@ -500,6 +500,7 @@ const chips = s
 const fetched = day.fetched_at? `（${day.fetched_at.slice(11, 16)} 取得）`: "";
 detailEl.innerHTML =
 `<div class="chips">${chips}</div>` +
+factorMemoHTML(selectedDate) +
 dayTableHTML(day) +
 `<p class="sub" style="margin-top:8px">本日のライブデータ${fetched}。確定記録は翌日以降に反映されます。「·」は記録なし／運休・案内終了など。数値は分（公式アプリと数分ずれる場合があります）。右端の列はそのアトラクションのその日の平均待ち時間です。</p>`;
 }
@@ -567,8 +568,6 @@ dayTableHTML(day) +
 }
 
 /* ---------------- init ---------------- */
-document.getElementById("metaLine").textContent =
-`ランド・シー各 ${STATS.meta.days.land.toLocaleString()}日分（2023年12月〜${LAST.replace(/-/g, "/")} の実績＋${FORECAST_END.slice(0, 4)}年12月31日までの混雑予想）。`;
 document.querySelectorAll(".tabs button").forEach(b => {
 b.addEventListener("click", () => {
 if (b.dataset.park === park) return;
