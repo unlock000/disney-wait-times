@@ -54,7 +54,6 @@
   body:has(.tabs button[data-park="sea"].on) .only-land{display:none}
   .wrap{max-width:1152px; margin:0 auto; padding:4px 12px 40px}
   @media (orientation:landscape){ .wrap{max-width:1600px} }
-  .metaline{margin:8px 2px 0; color:var(--dim); font-size:12px}
   .hidden{display:none !important}
   /* 操作行（スペース版と同じ並び）：ビュー切替ピル＋（日ビュー時のみ）日付ピッカーを1行に */
   .ctrlrow{display:flex; flex-wrap:nowrap; align-items:center; gap:6px; padding-top:12px}
@@ -154,6 +153,22 @@
   details.legend table{border-collapse:collapse; margin:6px 0}
   details.legend td, details.legend th{border:1px solid var(--border); padding:3px 8px; font-size:12.5px}
   .dot{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px}
+  /* プルダウン共通（スペース版と同じ：標準マーカーを消し、右端に▼を置く） */
+  details.factors summary, details.legend summary, details.names summary{list-style:none}
+  details.factors summary::-webkit-details-marker, details.legend summary::-webkit-details-marker, details.names summary::-webkit-details-marker{display:none}
+  .chev{margin-left:auto; font-size:12px; color:var(--dim); transition:transform .15s ease}
+  details[open ] > summary .chev{transform:rotate(180deg)}
+  /* アトラクション名の対応表（プルダウン・初期は閉） */
+  details.names{margin-top:32px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px}
+  details.names summary{font-weight:700; font-size:14px; cursor:pointer; min-height:32px; display:flex; align-items:center}
+  details.names .intro{font-size:12px; color:var(--dim); margin:8px 0 0; line-height:1.6}
+  details.names h3{font-size:14px; font-weight:700; margin:14px 0 4px}
+  details.names .tw{overflow-x:auto}
+  details.names table{border-collapse:collapse; width:100%; text-align:left; font-size:12.5px}
+  details.names th{color:var(--dim); font-weight:600; padding:6px 8px 6px 0; border-bottom:1px solid var(--border); white-space:nowrap}
+  details.names td{padding:6px 8px 6px 0; border-bottom:1px solid var(--border)}
+  details.names tr:last-child td{border-bottom:none}
+  details.names td.short{font-weight:600; white-space:nowrap}
   footer.site{margin-top:26px; padding:16px 4px 0; border-top:1px solid var(--border); color:var(--dim); font-size:12px}
   footer.site .f-logo{font-weight:900; color:var(--text); font-size:14px}
   @media (max-width:480px){
@@ -182,8 +197,6 @@
     </div>
   </div>
 <div class="wrap">
-  <p class="metaline" id="metaLine">読み込み中…</p>
-
   <!-- 操作行：ビュー切替＋（日ビュー時のみ）日付ピッカー -->
   <div class="ctrlrow">
     <div class="viewtabs" role="tablist" aria-label="表示切り替え">
@@ -221,8 +234,96 @@
     </section>
   </div>
 
+  <details class="names">
+    <summary>アトラクション名の対応表（正式名称 ⇔ 通称）<span class="chev" aria-hidden="true">▼</span></summary>
+    <p class="intro">待ち時間表の列見出しは短い通称で表示しています。データに記録されている正式名称との対応は下記のとおりです。</p>
+    <h3>東京ディズニーランド</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>正式名称</th><th>通称（表の見出し）</th></tr></thead>
+        <tbody>
+            <tr><td>ビッグサンダー・マウンテン</td><td class="short">ビッグサンダー</td></tr>
+            <tr><td>スプラッシュ・マウンテン</td><td class="short">スプラッシュ</td></tr>
+            <tr><td>美女と野獣“魔法のものがたり”</td><td class="short">美女と野獣</td></tr>
+            <tr><td>プーさんのハニーハント</td><td class="short">ハニーハント</td></tr>
+            <tr><td>ホーンテッドマンション</td><td class="short">ホンテ</td></tr>
+            <tr><td>ベイマックスのハッピーライド</td><td class="short">ベイマックス</td></tr>
+            <tr><td>モンスターズ・インク“ライド＆ゴーシーク！”</td><td class="short">モンスターズ・インク</td></tr>
+            <tr><td>スター・ツアーズ：ザ・アドベンチャーズ・コンティニュー</td><td class="short">スターツアーズ</td></tr>
+            <tr><td>カリブの海賊</td><td class="short">カリブ</td></tr>
+            <tr><td>ジャングルクルーズ：ワイルドライフ・エクスペディション</td><td class="short">ジャングルクルーズ</td></tr>
+            <tr><td>ウエスタンリバー鉄道</td><td class="short">リバー鉄道</td></tr>
+            <tr><td>スイスファミリー・ツリーハウス</td><td class="short">ツリーハウス</td></tr>
+            <tr><td>魅惑のチキルーム：スティッチ・プレゼンツ“アロハ・エ・コモ・マイ！”</td><td class="short">チキルーム</td></tr>
+            <tr><td>カントリーベア・シアター</td><td class="short">カンベア</td></tr>
+            <tr><td>蒸気船マークトウェイン号</td><td class="short">マークトウェイン号</td></tr>
+            <tr><td>トムソーヤ島いかだ</td><td class="short">トムソーヤ島</td></tr>
+            <tr><td>ウエスタンランド・シューティングギャラリー</td><td class="short">シューティング</td></tr>
+            <tr><td>ビーバーブラザーズのカヌー探険</td><td class="short">カヌー探険</td></tr>
+            <tr><td>イッツ・ア・スモールワールド</td><td class="short">スモールワールド</td></tr>
+            <tr><td>ピーターパン空の旅</td><td class="short">ピーターパン</td></tr>
+            <tr><td>白雪姫と七人のこびと</td><td class="short">白雪姫</td></tr>
+            <tr><td>シンデレラのフェアリーテイル・ホール</td><td class="short">シンデレラホール</td></tr>
+            <tr><td>ミッキーのフィルハーマジック</td><td class="short">フィルハーマジック</td></tr>
+            <tr><td>ピノキオの冒険旅行</td><td class="short">ピノキオ</td></tr>
+            <tr><td>空飛ぶダンボ</td><td class="short">ダンボ</td></tr>
+            <tr><td>キャッスルカルーセル</td><td class="short">カルーセル</td></tr>
+            <tr><td>アリスのティーパーティー</td><td class="short">ティーパーティー</td></tr>
+            <tr><td>ロジャーラビットのカートゥーンスピン</td><td class="short">ロジャーラビット</td></tr>
+            <tr><td>ミニーの家</td><td class="short">ミニーの家</td></tr>
+            <tr><td>チップとデールのツリーハウス</td><td class="short">チップとデール</td></tr>
+            <tr><td>ガジェットのゴーコースター</td><td class="short">ゴーコースター</td></tr>
+            <tr><td>ドナルドのボート</td><td class="short">ドナルドのボート</td></tr>
+            <tr><td>グーフィーのペイント＆プレイハウス</td><td class="short">グーフィーの家</td></tr>
+            <tr><td>スティッチ・エンカウンター</td><td class="short">スティッチ</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>東京ディズニーシー</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>正式名称</th><th>通称（表の見出し）</th></tr></thead>
+        <tbody>
+            <tr><td>アナとエルサのフローズンジャーニー</td><td class="short">アナ雪</td></tr>
+            <tr><td>ラプンツェルのランタンフェスティバル</td><td class="short">ラプンツェル</td></tr>
+            <tr><td>ピーターパンのネバーランドアドベンチャー</td><td class="short">ピーターパン</td></tr>
+            <tr><td>フェアリー・ティンカーベルのビジーバギー</td><td class="short">ティンカーベル</td></tr>
+            <tr><td>ソアリン：ファンタスティック・フライト</td><td class="short">ソアリン</td></tr>
+            <tr><td>タワー・オブ・テラー</td><td class="short">タワテラ</td></tr>
+            <tr><td>トイ・ストーリー・マニア！</td><td class="short">トイマニ</td></tr>
+            <tr><td>インディ・ジョーンズ・アドベンチャー：クリスタルスカルの魔宮</td><td class="short">インディ</td></tr>
+            <tr><td>レイジングスピリッツ</td><td class="short">レイジング</td></tr>
+            <tr><td>センター・オブ・ジ・アース</td><td class="short">センター</td></tr>
+            <tr><td>トランジットスチーマーライン（メディテレーニアンハーバー）</td><td class="short">スチーマー（ハーバー）</td></tr>
+            <tr><td>ヴェネツィアン・ゴンドラ</td><td class="short">ゴンドラ</td></tr>
+            <tr><td>フォートレス・エクスプロレーション</td><td class="short">フォートレス</td></tr>
+            <tr><td>タートル・トーク</td><td class="short">タートルトーク</td></tr>
+            <tr><td>ビッグシティ・ヴィークル</td><td class="short">ビッグシティ</td></tr>
+            <tr><td>トランジットスチーマーライン（アメリカンウォーターフロント）</td><td class="short">スチーマー（アメリカン）</td></tr>
+            <tr><td>ディズニーシー・エレクトリックレールウェイ（アメリカンウォーターフロント）</td><td class="short">レールウェイ（アメリカン）</td></tr>
+            <tr><td>ニモ＆フレンズ・シーライダー</td><td class="short">シーライダー</td></tr>
+            <tr><td>アクアトピア</td><td class="short">アクアトピア</td></tr>
+            <tr><td>ディズニーシー・エレクトリックレールウェイ（ポートディスカバリー）</td><td class="short">レールウェイ（ポート）</td></tr>
+            <tr><td>トランジットスチーマーライン（ロストリバーデルタ）</td><td class="short">スチーマー（ロスト）</td></tr>
+            <tr><td>マジックランプシアター</td><td class="short">マジックランプ</td></tr>
+            <tr><td>ジャスミンのフライングカーペット</td><td class="short">カーペット</td></tr>
+            <tr><td>シンドバッド・ストーリーブック・ヴォヤッジ</td><td class="short">シンドバッド</td></tr>
+            <tr><td>キャラバンカルーセル</td><td class="short">キャラバン</td></tr>
+            <tr><td>マーメイドラグーンシアター</td><td class="short">ラグーンシアター</td></tr>
+            <tr><td>アリエルのプレイグラウンド</td><td class="short">アリエル</td></tr>
+            <tr><td>フランダーのフライングフィッシュコースター</td><td class="short">フランダー</td></tr>
+            <tr><td>スカットルのスクーター</td><td class="short">スカットル</td></tr>
+            <tr><td>ジャンピン・ジェリーフィッシュ</td><td class="short">ジェリーフィッシュ</td></tr>
+            <tr><td>ブローフィッシュ・バルーンレース</td><td class="short">バルーンレース</td></tr>
+            <tr><td>ワールプール</td><td class="short">ワールプール</td></tr>
+            <tr><td>海底２万マイル</td><td class="short">海底2万マイル</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
   <details class="legend">
-    <summary>凡例・予想の計算方法・データについて</summary>
+    <summary>凡例・予想の計算方法・データについて<span class="chev" aria-hidden="true">▼</span></summary>
     <div>
       <p><strong>混雑の段階</strong>（その日の人気機種の平均待ち時間で判定、ランド・シー共通）</p>
       <table>
