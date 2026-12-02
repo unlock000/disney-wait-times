@@ -362,11 +362,31 @@ while (viewMonth > 12) { viewMonth -= 12; viewYear++;}
 clampView();
 renderCalendar();
 }
+/* 今日のライブ速報（GitHub版のみ）：today-{land,sea}.json の stats を
+カレンダーの今日のマスに重ねる。読み込みは日ビューと共用の loadToday を使う。 */
+const _todayCalData = {};
+function ensureTodayForCalendar() {
+if (_todayCalData[park] !== undefined) return;
+_todayCalData[park] = null;
+const p = park;
+loadToday(p).then(d => { _todayCalData[p] = d; if (view === "calendar" && park === p) renderCalendar(); });
+}
 function cellHTML(ds) {
 const dt = parseDS(ds);
 const dnumCls = dt.getDay() === 0? "dnum sun": dt.getDay() === 6? "dnum sat": "dnum";
 const head = `<span class="${dnumCls}">${dt.getDate()}</span>`;
 const e = PARKS[park][ds];
+if (ds === todayLocal()) {
+const td = _todayCalData[park];
+const t = td && td[ds];
+if (t && t.open === false) return `<div class="cell closed" data-date="${ds}">${head}<span class="closedlab">休園</span></div>`;
+if (t && t.stats && typeof t.stats.avg === "number") {
+const st = stageOf(t.stats.avg);
+return `<div class="cell" data-date="${ds}" style="background:${STAGE_BG[st]}">${head}<span class="kari" style="color:var(--accent)">速報</span>` +
+`<span class="badge" style="background:${STAGE_COLORS[st]}">${STAGE_SHORT[st]}</span>` +
+`<span class="avg">${Math.round(t.stats.avg)}分</span></div>`;
+}
+}
 if (isForecastDate(ds)) {
 const fc = forecast(ds);
 if (!fc) return `<div class="cell fc" data-date="${ds}">${head}<span class="note">予想なし</span></div>`;
@@ -387,6 +407,7 @@ return `<div class="cell" data-date="${ds}" style="background:${STAGE_BG[st]}">$
 }
 function renderCalendar() {
 clampView();
+ensureTodayForCalendar();
 monthSelect.value = `${viewYear}-${viewMonth}`;
 const firstDow = new Date(viewYear, viewMonth - 1, 1).getDay();
 const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
