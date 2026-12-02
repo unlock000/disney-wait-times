@@ -289,6 +289,12 @@ def process_day(park, date, tmpdir):
                     wait, _kind = classify_cell(cell)
                 records.append({"time": tstr, "attraction": resolved[ci], "wait": wait})
     if not records:
+        # 当日分の表画像がまだ生成されていない（全画像が404等でPNGでない）
+        # 場合は「未公開」として区別する。源サイトの生成タイミング依存で、
+        # 失敗ではなく次の定時実行で再試行すればよい状態。
+        if img_urls and len(warns) == len(img_urls) \
+                and all("not a PNG" in w for w in warns):
+            return None, "not_published"
         return None, "no records (" + "; ".join(warns) + ")"
     return (records, warns), "ok"
 
@@ -326,11 +332,18 @@ def main():
 
     os.makedirs(args.outdir, exist_ok=True)
     ok_parks = 0
+    skip_parks = 0
+    fail_parks = 0
     with tempfile.TemporaryDirectory() as tmpdir:
         for park in ("land", "sea"):
             result, status = process_day(park, date, tmpdir)
             if result is None:
+                if status == "not_published":
+                    print(f"{park}: SKIP (today's images not published yet)")
+                    skip_parks += 1
+                    continue
                 print(f"{park}: FAILED ({status})")
+                fail_parks += 1
                 continue
             records, warns = result
             times, rows = build_day(records, now)
@@ -346,7 +359,11 @@ def main():
             for w in warns:
                 print(f"{park}: WARN {w}")
             ok_parks += 1
-    return 0 if ok_parks else 1
+    if ok_parks:
+        return 0
+    if skip_parks and not fail_parks:
+        return 0
+    return 1
 
 
 if __name__ == "__main__":
