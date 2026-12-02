@@ -260,7 +260,11 @@ def process_day(park, date, tmpdir):
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         grid = detect_grid(gray)
         if not grid:
-            return None, f"grid fail {iu}"
+            # 日中は表画像が生成途中でグリッドを検出できないことがある
+            # （2026-12-02 13:24／16:25 の定時実行で実測）。画像単位の
+            # スキップとして扱い、次の定時実行で再試行すればよい状態にする。
+            warns.append(f"img{idx}: grid not detected (skipped) {iu}")
+            continue
         xs, ys = grid
         ncol = len(xs) - 2  # attraction columns
         want = LAYOUTS.get((park, idx))
@@ -289,12 +293,14 @@ def process_day(park, date, tmpdir):
                     wait, _kind = classify_cell(cell)
                 records.append({"time": tstr, "attraction": resolved[ci], "wait": wait})
     if not records:
-        # 当日分の表画像がまだ生成されていない（全画像が404等でPNGでない）
-        # 場合は「未公開」として区別する。源サイトの生成タイミング依存で、
-        # 失敗ではなく次の定時実行で再試行すればよい状態。
-        if img_urls and len(warns) == len(img_urls) \
-                and all("not a PNG" in w for w in warns):
-            return None, "not_published"
+        # 全画像が画像単位の理由でスキップされた場合は、源サイト側の
+        # 生成タイミング依存の「まだ準備できていない」状態として区別する。
+        # 失敗ではなく次の定時実行で再試行すればよい。
+        if img_urls and len(warns) == len(img_urls):
+            if all("not a PNG" in w for w in warns):
+                # 当日分の表画像がまだ生成されていない（全画像が404等）
+                return None, "not_published"
+            return None, "not_ready"
         return None, "no records (" + "; ".join(warns) + ")"
     return (records, warns), "ok"
 
@@ -340,6 +346,10 @@ def main():
             if result is None:
                 if status == "not_published":
                     print(f"{park}: SKIP (today's images not published yet)")
+                    skip_parks += 1
+                    continue
+                if status == "not_ready":
+                    print(f"{park}: SKIP (today's images not ready yet)")
                     skip_parks += 1
                     continue
                 print(f"{park}: FAILED ({status})")
