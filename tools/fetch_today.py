@@ -27,6 +27,9 @@ today-land.json / today-sea.json を出力する。
                     "stats": {"avg","max","n"} | null } }
 stats はスペース版 day-stats と同じ定義（人気機種 ランド8 / シー10 の
 数値セルの平均・最大・件数）。app.js は chips 表示に使う。
+あわせて同じ内容をパーク別に live-land-YYYY-MM-DD.json /
+live-sea-YYYY-MM-DD.json にも書き出す（速報アーカイブ。毎晩の再生成
+build_data.py が、確定データの無い日の仮埋めに使う）。
 
 依存: opencv-python-headless, numpy（+ 同梱の digit_templates.npz）
 使い方:
@@ -364,6 +367,13 @@ def main():
             out = os.path.join(args.outdir, f"today-{park}.json")
             with open(out, "w", encoding="utf-8") as f:
                 json.dump({date: day}, f, ensure_ascii=False, separators=(",", ":"))
+            # 速報アーカイブ: その日の最後の成功分が最も完全な姿になるよう
+            # 毎回上書きする。build_data.py が確定データの無い日の仮埋めに使う
+            # （確定が届けば置き換わる）。SKIP / FAILED のパークでは書かない。
+            archive = os.path.join(args.outdir, f"live-{park}-{date}.json")
+            with open(archive, "w", encoding="utf-8") as f:
+                json.dump({date: day}, f, ensure_ascii=False, separators=(",", ":"))
+            print(f"{park}: archived {archive}")
             n_num = sum(1 for r in rows.values() for v in r.values() if isinstance(v, int))
             print(f"{park}: wrote {out}: attractions={len(rows)} times={len(times)} numeric_cells={n_num}")
             for w in warns:
