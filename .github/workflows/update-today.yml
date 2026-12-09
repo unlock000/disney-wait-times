@@ -2,6 +2,8 @@ name: update-today
 
 # ディズニー「今日」の待ち時間を1時間ごとに自動取得して
 # assets/data/today-land.json / today-sea.json を更新する。
+# あわせて速報アーカイブ assets/data/live-{land,sea}-YYYY-MM-DD.json も保存する
+# （毎晩の再生成が確定データの無い日の仮埋めに使う）。
 # cron は UTC。毎時実行し、JST 7:00〜22:00 以外はスクリプト側でスキップする。
 on:
   schedule:
@@ -28,6 +30,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add assets/data/today-land.json assets/data/today-sea.json
+          git add assets/data/live-*.json || true
           if git diff --cached --quiet; then
             echo "no changes"
           else
