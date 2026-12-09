@@ -197,7 +197,11 @@ def _detect_grid_frac(gray, frac):
     pitch = int(np.median(diffs))
     y0 = hl[0]
     nrows = int(round((hl[-1] - y0) / pitch))
-    if nrows < 20 or nrows > 40:
+    # 2026-12-09 変更（れい承認）: 当日画像は昼時点では行数が少なく
+    # （例: 12:15まで11行）、20行しきい値だと夕方まで速報が流れなかった。
+    # 6行以上あれば読むように緩める。速報は途中経過の値で、確定データが
+    # 届けば翌日の再生成で上書きされるため、早い段階のブレは許容する。
+    if nrows < 6 or nrows > 40:
         return None
     ys = [y0 + pitch * i for i in range(nrows + 1)]
     hdr_edges = cv2.Canny(gray[0:y0, :], 50, 150)
